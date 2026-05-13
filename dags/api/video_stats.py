@@ -1,13 +1,18 @@
 import requests
 import json
-import os
-from dotenv import load_dotenv
+# import os
+# from dotenv import load_dotenv
 from datetime import date
-load_dotenv(dotenv_path=".env")  # Load environment variables from .env file
+from airflow.decorators import task
+from airflow.models import Variable
 
-API_KEY = os.getenv("API_KEY")
-CHANNEL_HANDLER = "MrBeast"
+#load_dotenv(dotenv_path=".env")  # Load environment variables from .env file
+
+API_KEY = Variable.get("API_KEY")
+CHANNEL_HANDLER = Variable.get("CHANNEL_HANDLE")
 maxResults = 50
+
+@task
 def get_playlistId():
     try:
         url = (
@@ -29,7 +34,7 @@ def get_playlistId():
     except requests.RequestException as e:
         print(f"Request failed: {e}")
     
-
+@task
 def get_video_ids(playlistId):
     video_ids =[]
     pageToken = None
@@ -56,7 +61,7 @@ def get_video_ids(playlistId):
     except requests.RequestException as e:
         raise e
     
-
+@task
 def extract_video_stats(video_ids):
     extracted_data = []
 
@@ -93,7 +98,7 @@ def extract_video_stats(video_ids):
 
     except requests.RequestException as e:
             print(f"Request failed: {e}")
-    
+@task    
 def save_to_json(extracted_data):
     file_path = f"./data/YT_dataa-{date.today()}.json"
     with open(file_path, "w", encoding="utf-8") as json_file:
